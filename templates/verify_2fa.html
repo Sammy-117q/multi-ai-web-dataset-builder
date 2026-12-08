@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Email Security Verification | Multi-AI Web Dataset Builder{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 3.5rem auto; background: #1b1f1d; border: 1px solid #2a312d; border-radius: 14px; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.45);">
+  <div style="display: inline-flex; align-items: center; gap: 7px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: #34d399; padding: 3px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; margin-bottom: 1rem;">
+    <span>●</span> Two-Factor Email Verification
+  </div>
+
+  <h2 style="margin: 0 0 0.45rem 0; font-size: 1.45rem; color: #f3f4f6;">
+    {% if purpose == 'register' %}
+      Confirm Your Email Address
+    {% elif purpose == 'reset' %}
+      Verify Password Reset
+    {% else %}
+      Verify Your Sign-In
+    {% endif %}
+  </h2>
+
+  <p style="margin: 0 0 1.25rem 0; color: #9ca3af; font-size: 0.88rem; line-height: 1.55;">
+    {% if purpose == 'register' %}
+      To complete creating your researcher account, enter the 6-digit verification code sent to <strong style="color: #f3f4f6;">{{ email }}</strong>.
+    {% elif purpose == 'reset' %}
+      To authorize your new password, enter the 6-digit security code sent to <strong style="color: #f3f4f6;">{{ email }}</strong>.
+    {% else %}
+      Enter the 6-digit security code sent to <strong style="color: #f3f4f6;">{{ email }}</strong> to unlock your workspace.
+    {% endif %}
+  </p>
+
+  <form method="POST" action="{{ url_for('verify_2fa') }}">
+    <label for="otp_code" style="display: block; font-size: 0.8rem; font-weight: 600; color: #d1d5db; margin-bottom: 0.45rem;">
+      6-Digit Verification Code
+    </label>
+    <input
+      type="text"
+      id="otp_code"
+      name="otp_code"
+      maxlength="6"
+      pattern="[0-9]{6}"
+      inputmode="numeric"
+      placeholder="000000"
+      required
+      autofocus
+      style="width: 100%; box-sizing: border-box; padding: 0.8rem 1rem; background: #111614; border: 1px solid #363e3a; border-radius: 9px; color: #f3f4f6; font-size: 1.25rem; letter-spacing: 0.28em; text-align: center; margin-bottom: 1.2rem;"
+    >
+
+    <button type="submit" style="width: 100%; padding: 0.82rem; background: #658435; color: #ffffff; border: none; border-radius: 9px; font-weight: 600; font-size: 0.94rem; cursor: pointer;">
+      {% if purpose == 'register' %}
+        Verify Email &amp; Complete Registration &rarr;
+      {% elif purpose == 'reset' %}
+        Verify &amp; Update Password &rarr;
+      {% else %}
+        Verify &amp; Enter Workspace &rarr;
+      {% endif %}
+    </button>
+  </form>
+
+  <div style="margin-top: 1.15rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem;">
+    <a href="{{ url_for('login') }}" style="color: #9ca3af; text-decoration: none;">&larr; Cancel</a>
+    <form method="POST" action="{{ url_for('resend_2fa') }}" style="margin: 0;">
+      <button type="submit" style="background: none; border: none; color: #34d399; font-weight: 600; cursor: pointer; font-size: 0.83rem; padding: 0;">
+        Resend Code
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

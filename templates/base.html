@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Multi-AI Web Dataset Builder{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -15,7 +16,7 @@
             </a>
             <nav class="nav-links">
                 {% if current_user.is_authenticated %}
-                    <span class="user-badge">Signed in as <strong>{{ current_user.username }}</strong></span>
+                    <span class="user-badge">Signed in as <strong>{{ current_user.full_name }}</strong></span>
                     <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
                 {% else %}
                     <a href="{{ url_for('login') }}" class="nav-link">Login</a>
