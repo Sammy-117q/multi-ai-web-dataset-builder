@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Workspace | Multi-AI Web Dataset Builder</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -92,28 +93,70 @@
       padding: 14px 20px 28px;
     }
 
-    /* Flash Alerts */
+    /* Floating Pop-Up Toast Alerts (Auto-Dismiss after 2s) */
+    .toast-container {
+      position: fixed;
+      top: 62px;
+      right: 22px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 420px;
+    }
     .alert {
-      padding: 9px 13px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      margin-bottom: 12px;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .alert.toast-hide {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .alert-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
     .alert-success {
-      background: rgba(6, 78, 59, 0.42);
-      color: #a7f3d0;
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(6, 78, 59, 0.94);
+      color: #ecfdf5;
+      border: 1px solid #34d399;
     }
+    .alert-success .alert-dot { background: #34d399; }
     .alert-danger {
-      background: rgba(127, 29, 29, 0.35);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(127, 29, 29, 0.94);
+      color: #fef2f2;
+      border: 1px solid #f87171;
     }
+    .alert-danger .alert-dot { background: #f87171; }
     .alert-info {
-      background: rgba(20, 83, 45, 0.32);
-      color: #bbf7d0;
-      border: 1px solid rgba(74, 222, 128, 0.35);
+      background: rgba(20, 83, 45, 0.94);
+      color: #f0fdf4;
+      border: 1px solid #4ade80;
     }
+    .alert-info .alert-dot { background: #4ade80; }
 
     /* Streamlined Top Extraction & Saved Projects Grid */
     .workbench-grid {
@@ -508,7 +551,7 @@
       font-size: 12px;
     }
 
-    /* Smooth, Understated AI Badge (No Exaggerated Colors) */
+    /* Smooth, Understated AI Badge */
     table.data-grid td.col-ai {
       min-width: 138px;
       max-width: 170px;
@@ -599,15 +642,20 @@
     </div>
   </header>
 
-  <main class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="toast-container" id="toastContainer">
         {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
+          <div class="alert alert-{{ category }} auto-toast">
+            <span class="alert-dot"></span>
+            <span>{{ message }}</span>
+          </div>
         {% endfor %}
-      {% endif %}
-    {% endwith %}
+      </div>
+    {% endif %}
+  {% endwith %}
 
+  <main class="container">
     <section class="workbench-grid">
       <!-- Extraction Configuration Card -->
       <div class="card">
@@ -819,5 +867,19 @@
       {% endif %}
     </section>
   </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const toasts = document.querySelectorAll(".auto-toast");
+      toasts.forEach(function (toast) {
+        setTimeout(function () {
+          toast.classList.add("toast-hide");
+          setTimeout(function () {
+            toast.remove();
+          }, 350);
+        }, 2000);
+      });
+    });
+  </script>
 </body>
 </html>
