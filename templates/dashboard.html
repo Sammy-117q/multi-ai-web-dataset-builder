@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace | Multi-AI Web Dataset Builder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #111614;
+      color: #f3f4f6;
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+
+    /* Compact Top Bar */
+    .topbar {
+      background: #171c19;
+      border-bottom: 1px solid #28302c;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: #638233;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f3f4f6;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #c8f7df;
+      border: 1px solid #4ade80;
+      color: #064e3b;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #064e3b;
+    }
+    .user-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #9ca3af;
+    }
+    .user-right strong { color: #f3f4f6; font-weight: 600; }
+    .logout-btn {
+      padding: 5px 12px;
+      background: #212624;
+      border: 1px solid #363e3a;
+      color: #e5e7eb;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .logout-btn:hover { background: #2a312e; }
+
+    /* Main Container */
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 20px 28px;
+    }
+
+    /* Flash Alerts */
+    .alert {
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .alert-success {
+      background: rgba(6, 78, 59, 0.42);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .alert-danger {
+      background: rgba(127, 29, 29, 0.35);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .alert-info {
+      background: rgba(20, 83, 45, 0.32);
+      color: #bbf7d0;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+
+    /* Streamlined Top Extraction & Saved Projects Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 980px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #1b1f1d;
+      border: 1px solid #2a312d;
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .mode-tag {
+      font-size: 11.5px;
+      color: #34d399;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .mode-tag:hover { text-decoration: underline; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    @media (max-width: 680px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group { margin-bottom: 9px; }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      background: #212523;
+      border: 1px solid #363e3a;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: #f3f4f6;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 62px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    input::placeholder,
+    textarea::placeholder { color: #6b7280; }
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #638233;
+      box-shadow: 0 0 0 2px rgba(99, 130, 51, 0.25);
+    }
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #9ca3af;
+      cursor: pointer;
+      margin: 0;
+    }
+    .checkbox-label input[type="checkbox"] {
+      accent-color: #658435;
+      width: 14px;
+      height: 14px;
+    }
+    .primary-btn {
+      padding: 8px 16px;
+      background: #658435;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #73963d; }
+
+    /* Saved Datasets List */
+    .project-list {
+      max-height: 148px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .project-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #212523;
+      border: 1px solid #2f3733;
+      border-radius: 7px;
+    }
+    .project-item.active {
+      border-color: #658435;
+      background: #222a23;
+    }
+    .project-link {
+      text-decoration: none;
+      color: #f3f4f6;
+      flex: 1;
+      min-width: 0;
+    }
+    .project-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-meta {
+      display: block;
+      font-size: 10.5px;
+      color: #9ca3af;
+    }
+    .mini-del-btn {
+      background: transparent;
+      border: 1px solid #3b423f;
+      color: #9ca3af;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .mini-del-btn:hover {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .specialist-strip {
+      border-top: 1px solid #2a312d;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .specialist-caption {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+    }
+    .specialist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .spec-tag {
+      font-size: 10.5px;
+      color: #d1d5db;
+      background: #222725;
+      border: 1px solid #323a36;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Compact Synthesized Dataset Preview & Export Bar */
+    .preview-card {
+      background: #1b1f1d;
+      border: 1px solid #2a312d;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .preview-toolbar {
+      padding: 11px 16px;
+      background: #181c1a;
+      border-bottom: 1px solid #2a312d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preview-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3f4f6;
+      margin-right: 4px;
+    }
+    .stat-chip {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #232926;
+      border: 1px solid #323b36;
+      color: #d1d5db;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .stat-chip strong { color: #34d399; font-weight: 600; }
+
+    /* Three Clean Export Buttons (CSV, Excel, JSON) */
+    .export-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-csv {
+      background: #222725;
+      border: 1px solid #3a433e;
+      color: #e5e7eb;
+    }
+    .btn-csv:hover { background: #2b322f; }
+    .btn-xlsx {
+      background: #658435;
+      border: 1px solid #75983e;
+      color: #ffffff;
+    }
+    .btn-xlsx:hover { background: #73963d; }
+    .btn-json {
+      background: #222725;
+      border: 1px solid #3a433e;
+      color: #a7f3d0;
+    }
+    .btn-json:hover { background: #2b322f; border-color: #34d399; }
+
+    /* Zero-Waste Compact Preview Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 680px;
+    }
+    table.data-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    table.data-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #202623;
+      color: #9ca3af;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #323b36;
+      border-right: 1px solid #262d29;
+      white-space: nowrap;
+    }
+    table.data-grid tbody tr {
+      border-bottom: 1px solid #262d29;
+    }
+    table.data-grid tbody tr:nth-child(even) { background: #181c1a; }
+    table.data-grid tbody tr:hover { background: #212724; }
+    table.data-grid td {
+      padding: 7px 10px;
+      vertical-align: top;
+      color: #e5e7eb;
+      border-right: 1px solid #232926;
+      min-width: 145px;
+      max-width: 290px;
+    }
+    table.data-grid td:last-child,
+    table.data-grid thead th:last-child { border-right: none; }
+
+    table.data-grid td.col-idx {
+      min-width: 36px;
+      max-width: 36px;
+      color: #6b7280;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      text-align: center;
+    }
+    table.data-grid td.col-source {
+      min-width: 185px;
+      max-width: 230px;
+    }
+    .page-title-text {
+      font-weight: 600;
+      color: #f3f4f6;
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .source-url-link {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: #34d399;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .source-url-link:hover { text-decoration: underline; }
+
+    /* Compact Bulleted List + Pure HTML5 Expandable Overflow */
+    ul.cell-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    ul.cell-list li {
+      position: relative;
+      padding-left: 10px;
+      margin-bottom: 2px;
+    }
+    ul.cell-list li:last-child { margin-bottom: 0; }
+    ul.cell-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #658435;
+      font-weight: 700;
+    }
+    details.more-items {
+      margin-top: 3px;
+    }
+    details.more-items summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #34d399;
+      padding: 1px 0;
+    }
+    details.more-items summary::-webkit-details-marker { display: none; }
+    details.more-items summary:hover { text-decoration: underline; }
+    details.more-items ul.cell-list { margin-top: 2px; }
+
+    .not-found-text {
+      color: #6b7280;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    /* Smooth, Understated AI Badge (No Exaggerated Colors) */
+    table.data-grid td.col-ai {
+      min-width: 138px;
+      max-width: 170px;
+      white-space: nowrap;
+    }
+    .ai-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      background: #222725;
+      border: 1px solid #333b37;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #d1d5db;
+    }
+    .ai-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+    .ai-dot.fallback {
+      background: #9ca3af;
+      opacity: 0.7;
+    }
+
+    table.data-grid td.col-action {
+      min-width: 68px;
+      max-width: 68px;
+      text-align: right;
+    }
+    .remove-btn {
+      background: transparent;
+      border: 1px solid #343d38;
+      color: #9ca3af;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .remove-btn:hover {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    /* Empty State */
+    .empty-box {
+      padding: 28px 20px;
+      text-align: center;
+      color: #9ca3af;
+    }
+    .empty-box h3 {
+      font-size: 14.5px;
+      color: #f3f4f6;
+      margin-bottom: 5px;
+    }
+    .empty-box p {
+      font-size: 12.5px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-left">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="6" height="6" rx="1.5"></rect>
+          <rect x="15" y="15" width="6" height="6" rx="1.5"></rect>
+          <path d="M9 6h3a2 2 0 0 1 2 2v8a2 2 0 0 0 2 2h-1"></path>
+        </svg>
+      </div>
+      <span class="brand-title">Multi-AI Web Dataset Builder</span>
+      <span class="status-pill">
+        <span class="status-dot"></span>
+        <span>{{ ai_status.label }}</span>
+      </span>
+    </div>
+
+    <div class="user-right">
+      <span>Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }})</span>
+      <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="workbench-grid">
+      <!-- Extraction Configuration Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            {% if active_project %}
+              Extract &amp; Append to "{{ active_project.title }}"
+            {% else %}
+              New Multi-AI Extraction Project
+            {% endif %}
+          </h2>
+          {% if active_project %}
+            <a href="{{ url_for('dashboard') }}" class="mode-tag">+ Start Fresh Dataset</a>
+          {% endif %}
+        </div>
+
+        <form method="POST" action="{{ url_for('dashboard') }}">
+          <div class="form-row">
+            <div>
+              <label for="title">Dataset Title</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="e.g. Nairobi 5-Star Hotels & Room Suites"
+                required
+              />
+            </div>
+            <div>
+              <label for="fields">Target Columns (Comma-Separated)</label>
+              <input
+                type="text"
+                id="fields"
+                name="fields"
+                placeholder="hotel_name, room_types, amenities, location"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="urls">Target Website URL(s) — One per line</label>
+            <textarea
+              id="urls"
+              name="urls"
+              placeholder="https://www.sarovahotels.com/stanley-nairobi/rooms-suites.html&#10;https://avechi.co.ke/product-category/iphone/"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-footer">
+            <label class="checkbox-label">
+              <input type="checkbox" name="include_nlp" value="1" />
+              <span>Append Auto-NLP columns (Domain, Sentiment &amp; Entities)</span>
+            </label>
+            <button type="submit" class="primary-btn">Extract &amp; Synthesize Dataset &rarr;</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Saved Datasets & Multi-AI Pool Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Saved Datasets ({{ projects|length }})</h2>
+        </div>
+
+        {% if projects %}
+          <div class="project-list">
+            {% for proj in projects %}
+              <div class="project-item {% if active_project and active_project.id == proj.id %}active{% endif %}">
+                <a href="{{ url_for('view_project', project_id=proj.id) }}" class="project-link">
+                  <span class="project-name">{{ proj.title }}</span>
+                  <span class="project-meta">{{ proj.records|length }} record(s) &middot; {{ proj.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </a>
+                <form method="POST" action="{{ url_for('delete_project', project_id=proj.id) }}">
+                  <button type="submit" class="mini-del-btn">Delete</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="font-size: 12px; color: #9ca3af; margin-bottom: 10px;">
+            No saved datasets yet. Enter a title, target columns, and URLs on the left to build your first dataset.
+          </p>
+        {% endif %}
+
+        <div class="specialist-strip">
+          <span class="specialist-caption">Active Pool</span>
+          <div class="specialist-tags">
+            <span class="spec-tag">GPT-OSS 120B</span>
+            <span class="spec-tag">Llama 3.3 70B</span>
+            <span class="spec-tag">GPT-OSS 20B</span>
+            <span class="spec-tag">Llama 4 Scout</span>
+            <span class="spec-tag">Semantic NLP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Synthesized Dataset Preview & Export Studio -->
+    <section class="preview-card">
+      <div class="preview-toolbar">
+        <div class="preview-info">
+          <span class="preview-title">
+            {% if active_project %}{{ active_project.title }}{% else %}Dataset Preview{% endif %}
+          </span>
+          {% if active_project %}
+            <span class="stat-chip">Records: <strong>{{ formatted_rows|length }}</strong></span>
+            <span class="stat-chip">Columns: <strong>{{ fields|length }}</strong></span>
+            <span class="stat-chip">Completeness: <strong>{{ completeness }}%</strong></span>
+          {% endif %}
+        </div>
+
+        {% if active_project %}
+          <div class="export-group">
+            <a href="{{ url_for('export_csv', project_id=active_project.id) }}" class="export-btn btn-csv">
+              Export CSV (.csv)
+            </a>
+            <a href="{{ url_for('export_xlsx', project_id=active_project.id) }}" class="export-btn btn-xlsx">
+              Export Excel (.xlsx)
+            </a>
+            <a href="{{ url_for('export_json', project_id=active_project.id) }}" class="export-btn btn-json">
+              Export JSON (.json)
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if active_project and formatted_rows %}
+        <div class="table-wrap">
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th style="text-align:center;">#</th>
+                <th>Source Page</th>
+                {% for field in fields %}
+                  <th>{{ field.replace('_', ' ').title() }}</th>
+                {% endfor %}
+                <th>AI Engine</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in formatted_rows %}
+                <tr>
+                  <td class="col-idx">{{ row.index }}</td>
+                  <td class="col-source">
+                    <span class="page-title-text" title="{{ row.page_title }}">{{ row.page_title }}</span>
+                    <a href="{{ row.source_url }}" target="_blank" rel="noopener" class="source-url-link" title="{{ row.source_url }}">
+                      {{ row.source_url }}
+                    </a>
+                  </td>
+
+                  {% for field in fields %}
+                    {% set lines = row.cells[field] %}
+                    <td>
+                      {% if lines|length == 1 and lines[0].lower() == 'not found' %}
+                        <span class="not-found-text">Not found</span>
+                      {% elif lines|length == 1 %}
+                        {{ lines[0] }}
+                      {% elif lines|length <= 4 %}
+                        <ul class="cell-list">
+                          {% for item in lines %}
+                            <li>{{ item }}</li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <ul class="cell-list">
+                          {% for item in lines[:4] %}
+                            <li>{{ item }}</li>
+                          {% endfor %}
+                        </ul>
+                        <details class="more-items">
+                          <summary>+ {{ lines|length - 4 }} more</summary>
+                          <ul class="cell-list">
+                            {% for item in lines[4:] %}
+                              <li>{{ item }}</li>
+                            {% endfor %}
+                          </ul>
+                        </details>
+                      {% endif %}
+                    </td>
+                  {% endfor %}
+
+                  <td class="col-ai">
+                    <span class="ai-pill" title="{{ row.model_used }}">
+                      <span class="ai-dot {% if row.is_fallback %}fallback{% endif %}"></span>
+                      <span>{{ row.short_model }}</span>
+                    </span>
+                  </td>
+
+                  <td class="col-action">
+                    <form method="POST" action="{{ url_for('delete_record', record_id=row.id) }}">
+                      <button type="submit" class="remove-btn">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-box">
+          <h3>Ready to Synthesize Your First Structured Dataset</h3>
+          <p>
+            Enter a dataset title, specify the exact column names you want extracted, paste one or more URLs above, and click <strong>Extract &amp; Synthesize Dataset</strong>.
+          </p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Environment & Secret Keys (NEVER commit real API keys or OAuth secrets)
+.env
+.env.local
+.env.*.local
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# SQLite Databases & Local Test Artifacts
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# Generated Local Exports
+*.csv
+*.xlsx
+*.json
+!package.json
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
